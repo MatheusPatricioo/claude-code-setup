@@ -38,13 +38,15 @@ Além disso, o script acrescenta uma regra no `~/.claude/CLAUDE.md` (ver [Regras
 4. Instala o **Bun**, se faltar.
 5. Clona o **gstack** em `~/.claude/skills/gstack` (ou dá `git pull` se já existir) e roda o `./setup` dele.
 6. Instala o **RTK** (winget no Windows, brew no macOS, script oficial no Linux) e roda `rtk init -g`.
-7. Acrescenta a regra de revisão no fim do `~/.claude/CLAUDE.md`.
+7. Liga o selo do Ponytail na barra de status (`[PONYTAIL]`, mostra o modo ativo) no `~/.claude/settings.json`. O script do selo é copiado para `~/.claude` pelo próprio plugin quando o Claude Code abre pela primeira vez.
+8. Acrescenta a regra de revisão no fim do `~/.claude/CLAUDE.md`.
 
 ### Pode rodar quantas vezes quiser
 
 Cada passo confere antes de agir: o que já está instalado é pulado, e nada que já existe é sobrescrito.
 
 - A regra no `CLAUDE.md` é marcada com `<!-- claude-code-setup:review-rule -->` e só entra uma vez.
+- A barra de status só é configurada se o `settings.json` ainda não tiver nenhum `statusLine`: uma barra que você já tenha fica como está.
 - O setup do gstack faz backup do `settings.json` (`settings.json.bak.<data>`) antes de mexer.
 - O `rtk init` só adiciona o hook se ele ainda não existir.
 
@@ -120,7 +122,8 @@ Para nem instalar numa máquina nova: `./setup.sh --skip-rtk`.
 | Caminho | O que é |
 |---------|---------|
 | `~/.claude/CLAUDE.md` | Regras globais (a regra de revisão + `@RTK.md`) |
-| `~/.claude/settings.json` | Hooks do gstack e do RTK |
+| `~/.claude/settings.json` | Hooks do gstack e do RTK, barra de status do Ponytail |
+| `~/.claude/ponytail-statusline.ps1` (ou `.sh`) | Script do selo da barra de status |
 | `~/.claude/skills/gstack/` | Clone do gstack |
 | `~/.claude/plugins/` | Plugins (ponytail, claude-code-setup) |
 | `~/.claude/RTK.md` | Instruções do RTK para o Claude |

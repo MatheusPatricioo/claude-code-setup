@@ -5,6 +5,7 @@
 #   - Bun (needed by gstack)
 #   - RTK (optional token-saving hook, measure it with `rtk gain`)
 #   - a review rule appended to ~/.claude/CLAUDE.md
+#   - the ponytail statusline badge in ~/.claude/settings.json
 #
 # Safe to run more than once: every step checks before it changes anything,
 # and nothing that already exists is overwritten.
@@ -29,7 +30,7 @@ for argument in "$@"; do
   case "$argument" in
     --skip-rtk) install_rtk=false ;;
     --no-browser) gstack_setup_flags+=(--no-browser) ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
     *) echo "Unknown option: $argument" >&2; exit 1 ;;
   esac
 done
@@ -199,6 +200,27 @@ install_rtk() {
   rtk init -g --auto-patch
 }
 
+configure_ponytail_statusline() {
+  log_step "Ponytail statusline badge"
+  # The ponytail plugin copies its statusline script into ~/.claude on the next
+  # Claude Code start; here we only point settings.json at that copy.
+  # Bun edits the JSON because it is already installed for gstack.
+  bun -e '
+    const fs = require("fs"), os = require("os"), path = require("path");
+    const claudeDir = path.join(os.homedir(), ".claude");
+    const settingsPath = path.join(claudeDir, "settings.json");
+    const settings = fs.existsSync(settingsPath) ? JSON.parse(fs.readFileSync(settingsPath, "utf8")) : {};
+    if (settings.statusLine) { console.log("    statusLine already set, leaving it untouched"); process.exit(0); }
+    const isWindows = process.platform === "win32";
+    const scriptPath = path.join(claudeDir, isWindows ? "ponytail-statusline.ps1" : "ponytail-statusline.sh");
+    const command = isWindows ? `powershell -ExecutionPolicy Bypass -File "${scriptPath}"` : `bash "${scriptPath}"`;
+    settings.statusLine = { type: "command", command };
+    fs.mkdirSync(claudeDir, { recursive: true });
+    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + "\n");
+    console.log("    statusLine added");
+  '
+}
+
 append_review_rule() {
   log_step "Review rule in ${GLOBAL_CLAUDE_MD}"
   mkdir -p "$CLAUDE_HOME"
@@ -227,6 +249,7 @@ main() {
   install_bun
   install_gstack
   install_rtk
+  configure_ponytail_statusline
   append_review_rule
   log_step "Done. Restart Claude Code to load everything."
 }
